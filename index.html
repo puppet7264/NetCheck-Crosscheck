@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="description" content="NetCheck Crosscheck：本地运行的网络 IP 交叉检查看板，手动对照 ASN、IP 分类、Fraud Score 与 WebRTC 候选。">
+  <meta property="og:title" content="NetCheck Crosscheck · 网络出口交叉检查">
+  <meta property="og:description" content="把多个公开网络诊断信号放在一起看。无需账号或后端，不下绝对结论。">
+  <meta property="og:type" content="website">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="assets/netcheck.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="src/styles.css">
+  <title>NetCheck Crosscheck · 网络出口交叉检查</title>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="NetCheck Crosscheck 首页">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" focusable="false"><path d="M5 18h4l3-8 5 14 3-9 2 3h5"/><circle cx="5" cy="18" r="1.5"/><circle cx="27" cy="18" r="1.5"/></svg>
+      </span>
+      <span class="brand-name">NetCheck <span>Crosscheck</span></span>
+    </a>
+    <div class="topbar-right">
+      <span class="local-badge"><span class="pulse-dot" aria-hidden="true"></span>本地运行 · 无后端</span>
+      <a class="top-link" href="https://github.com/puppet7264/NetCheck-Crosscheck" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 查看项目（新标签页）">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.76-.24.76-.54v-2.1c-3.1.67-3.76-1.31-3.76-1.31-.51-1.28-1.24-1.62-1.24-1.62-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 .1.77 2.21 3.26 1.57.1-.73.39-1.24.71-1.53-2.47-.28-5.06-1.24-5.06-5.5 0-1.22.44-2.21 1.16-2.99-.12-.29-.5-1.42.11-2.95 0 0 .95-.3 3.08 1.14a10.7 10.7 0 0 1 5.6 0c2.12-1.44 3.07-1.14 3.07-1.14.61 1.53.23 2.66.12 2.95.72.78 1.15 1.77 1.15 2.99 0 4.27-2.59 5.21-5.07 5.49.4.35.76 1.02.76 2.06v3.06c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8Z"/></svg>
+        <span>源码</span><span class="external-arrow" aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" class="page-shell">
+    <section id="top" class="hero" aria-labelledby="heroTitle">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-line"></span>NETWORK SIGNALS, IN CONTEXT</div>
+        <h1 id="heroTitle">把网络线索，<br><span>放在一起看。</span></h1>
+        <p class="hero-lead">手动对照四类公开诊断信息，整理网络出口的可见信号。不是“纯净度测试”，更不会替任何平台给你的网络打包票。</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#checks">开始交叉检查 <span aria-hidden="true">↓</span></a>
+          <button id="resetBtn" class="button button-secondary" type="button"><span aria-hidden="true">↺</span> 清空本页</button>
+        </div>
+        <div class="hero-facts" aria-label="项目特点">
+          <span><span class="fact-icon" aria-hidden="true">01</span>手动记录</span>
+          <span><span class="fact-icon" aria-hidden="true">02</span>不连检测 API</span>
+          <span><span class="fact-icon" aria-hidden="true">03</span>不保存输入</span>
+        </div>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="visual-glow"></div>
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <svg class="network-lines" viewBox="0 0 420 320" fill="none">
+          <path d="M80 220 190 160 318 84M190 160l117 83M80 220l227 23M190 160l-8-104" />
+          <circle cx="80" cy="220" r="5"/><circle cx="190" cy="160" r="7"/><circle cx="318" cy="84" r="5"/><circle cx="307" cy="243" r="5"/><circle cx="182" cy="56" r="4"/>
+        </svg>
+        <div class="visual-core"><span class="core-ring"></span><span class="core-glyph">NC</span><small>EGRESS<br>REVIEW</small></div>
+        <div class="signal-chip chip-asn"><span class="chip-symbol">↗</span><span><b>ASN</b><small>operator</small></span></div>
+        <div class="signal-chip chip-score"><span class="chip-symbol">#</span><span><b>IP SCORE</b><small>reference only</small></span></div>
+        <div class="signal-chip chip-webrtc"><span class="chip-symbol">⌁</span><span><b>WEBRTC</b><small>candidate check</small></span></div>
+        <div class="visual-caption"><span class="pulse-dot" aria-hidden="true"></span>4 SOURCES · 1 CONTEXT</div>
+      </div>
+    </section>
+
+    <section class="privacy-strip" aria-label="隐私与使用提示">
+      <div class="privacy-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.6 2.9 7.9 7 10 4.1-2.1 7-5.4 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+      </div>
+      <div class="privacy-copy"><strong>先确认你愿意分享什么</strong><p>NetCheck 不会自动请求四个检测站点；打开外部链接后，对方可能看到你的出口 IP。输入只留在当前页面内存，刷新或关闭即清空。托管网站本身也可能按其政策处理常规访问日志。</p></div>
+      <span class="privacy-tag">本地优先</span>
+    </section>
+
+    <section class="summary-panel panel" aria-labelledby="summaryTitle">
+      <div class="summary-main">
+        <div class="summary-heading">
+          <div>
+            <div class="eyebrow">CROSS-CHECK OVERVIEW</div>
+            <h2 id="summaryTitle">检查进度</h2>
+          </div>
+          <span id="overallBadge" class="status-pill status-neutral" aria-live="polite">待补充</span>
+        </div>
+        <p id="overallText" class="summary-copy" aria-live="polite">逐项查看并手动记录。这里只提示需要复核的线索，不会输出“安全 / 不安全”结论。</p>
+        <div class="progress-row">
+          <div class="progress-track" role="progressbar" aria-label="已完成的检查项" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><span id="progressFill"></span></div>
+          <span id="progressText" class="progress-text">已记录 0 / 4 项</span>
+        </div>
+      </div>
+      <div id="summaryItems" class="summary-grid" aria-label="各项检查状态"></div>
+    </section>
+
+    <section id="checks" class="checks-section" aria-labelledby="checksTitle">
+      <div class="section-heading">
+        <div><div class="eyebrow">FOUR INDEPENDENT SIGNALS</div><h2 id="checksTitle">交叉检查清单</h2></div>
+        <p>先在来源网站查看，再回到这里记录。<br>来源之间可能不同，不一致时先保留不确定。</p>
+      </div>
+
+      <div class="card-grid">
+        <article class="check-card panel" data-check="ipinfo" aria-labelledby="ipinfoTitle">
+          <div class="card-topline"><span class="step-number">01</span><span class="card-kicker">NETWORK OPERATOR</span><span class="check-state">未记录</span></div>
+          <div class="card-heading"><h3 id="ipinfoTitle">IPinfo <span>ASN 与运营方类型</span></h3><span class="source-mark" aria-hidden="true">IP</span></div>
+          <p class="card-intro">查看 <code>asn.type</code> 与 <code>company.type</code>。两个字段同为 <code>isp</code> 只是 ISP 类网络线索，不等于住宅宽带证明。</p>
+          <a class="source-link" href="https://ipinfo.io/" target="_blank" rel="noopener noreferrer">打开 ipinfo.io <span aria-hidden="true">↗</span></a>
+          <div class="field-grid field-grid-two">
+            <label>asn.type<select id="asnType"><option value="">未查看</option><option value="isp">isp</option><option value="business">business</option><option value="hosting">hosting</option><option value="education">education</option><option value="other">其他类别</option><option value="unknown">未显示 / 不确定</option></select></label>
+            <label>company.type<select id="companyType"><option value="">未查看</option><option value="isp">isp</option><option value="business">business</option><option value="hosting">hosting</option><option value="education">education</option><option value="other">其他类别</option><option value="unknown">未显示 / 不确定</option></select></label>
+            <label class="field-full">组织 / ASN 名称 <span class="optional">可选</span><input id="orgName" type="text" maxlength="120" autocomplete="off" placeholder="可记录页面显示的组织名称"></label>
+            <label class="field-full">当前出口 IP <span class="optional">仅用于本机比对</span><input id="egressIp" type="text" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="egressHelp" placeholder="IPv4 或 IPv6，例如 203.0.113.1"><span id="egressHelp" class="field-help">此处输入值不会显示在综合结果中。不要粘贴账号或支付资料。</span></label>
+          </div>
+          <div id="ipinfoResult" class="result-box" role="status" aria-live="polite" aria-atomic="true">尚未录入。字段分类只是第三方数据库线索。</div>
+        </article>
+
+        <article class="check-card panel" data-check="ping0" aria-labelledby="ping0Title">
+          <div class="card-topline"><span class="step-number">02</span><span class="card-kicker">IP CLASSIFICATION</span><span class="check-state">未记录</span></div>
+          <div class="card-heading"><h3 id="ping0Title">ping0.cc <span>原生 / 广播标记</span></h3><span class="source-mark source-mark-warm" aria-hidden="true">IP</span></div>
+          <p class="card-intro">记录页面上的“原生 IP / 广播 IP”分类。这个标签不单独证明物理位置，也不能预测账单或支付结果。</p>
+          <a class="source-link" href="https://ping0.cc/" target="_blank" rel="noopener noreferrer">打开 ping0.cc <span aria-hidden="true">↗</span></a>
+          <div class="field-grid">
+            <label>页面分类<select id="ping0Class"><option value="">未查看</option><option value="native">原生 IP</option><option value="broadcast">广播 IP</option><option value="other">其他 / 未标记 / 不确定</option></select></label>
+            <label>备注 <span class="optional">可选</span><input id="ping0Note" type="text" maxlength="120" autocomplete="off" placeholder="例如页面显示的地区或说明"></label>
+          </div>
+          <div id="ping0Result" class="result-box" role="status" aria-live="polite" aria-atomic="true">尚未录入。不同数据库口径可能不一致。</div>
+          <div class="card-footnote"><span class="tiny-dot tiny-dot-amber" aria-hidden="true"></span>一项分类不能替代多来源核对</div>
+        </article>
+
+        <article class="check-card panel" data-check="scam" aria-labelledby="scamTitle">
+          <div class="card-topline"><span class="step-number">03</span><span class="card-kicker">THIRD-PARTY MODEL</span><span class="check-state">未记录</span></div>
+          <div class="card-heading"><h3 id="scamTitle">Scamalytics <span>Fraud Score 参考</span></h3><span class="source-mark source-mark-violet" aria-hidden="true">#</span></div>
+          <p class="card-intro">手动记录第三方商业模型显示的估算分数。它不是 Stripe、银行、AI 平台或其他服务商的内部评分。</p>
+          <a class="source-link" href="https://scamalytics.com/" target="_blank" rel="noopener noreferrer">打开 scamalytics.com <span aria-hidden="true">↗</span></a>
+          <label>Fraud Score <span class="optional">0–100</span><input id="fraudScore" type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="例如 18" aria-describedby="scoreHelp"></label>
+          <span id="scoreHelp" class="field-help">只记录分数，不设安全阈值；分数不证明安全、滥用或封禁。</span>
+          <div id="scamResult" class="result-box" role="status" aria-live="polite" aria-atomic="true">尚未录入。我们不会把任意数值解释为“安全”或“已污染”。</div>
+          <div class="card-footnote"><span class="tiny-dot tiny-dot-violet" aria-hidden="true"></span>只作第三方参考，不预测平台决策</div>
+        </article>
+
+        <article class="check-card panel" data-check="webrtc" aria-labelledby="webrtcTitle">
+          <div class="card-topline"><span class="step-number">04</span><span class="card-kicker">BROWSER IP EXPOSURE</span><span class="check-state">未记录</span></div>
+          <div class="card-heading"><h3 id="webrtcTitle">WebRTC <span>候选地址核对</span></h3><span class="source-mark source-mark-teal" aria-hidden="true">⌁</span></div>
+          <p class="card-intro">可在本机进行有限的 ICE 候选采样，或使用 BrowserLeaks 页面人工检查。采样不连接 STUN 服务器。</p>
+          <div class="action-row">
+            <button id="probeBtn" class="button button-primary button-small" type="button"><span aria-hidden="true">⌁</span>检查本机候选</button>
+            <a class="source-link" href="https://browserleaks.com/webrtc" target="_blank" rel="noopener noreferrer">打开 BrowserLeaks <span aria-hidden="true">↗</span></a>
+          </div>
+          <div id="webrtcResult" class="result-box" role="status" aria-live="polite" aria-atomic="true">尚未检测。没有观察到公网候选，不代表已证明绝无泄漏。</div>
+          <label class="field-spaced">BrowserLeaks 页面结果 <span class="optional">可选，手动记录</span><select id="browserleaksStatus"><option value="">未查看</option><option value="no-public-local">未见与预期出口不同的本地公网 IP</option><option value="different-public">发现不同公网 IP，需复核</option><option value="unclear">结果不明确 / 无法判断</option></select></label>
+          <p class="field-help field-note">私有地址与 mDNS 名称不是公网泄漏。公网候选与出口 IP 相同，可能只是 VPN 出口；不同地址也需人工判断来源。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="reading-panel panel" aria-labelledby="readingTitle">
+      <div class="reading-art" aria-hidden="true"><span class="reading-orbit"></span><span class="reading-center">?</span><span class="reading-dot dot-a"></span><span class="reading-dot dot-b"></span><span class="reading-dot dot-c"></span></div>
+      <div class="reading-copy">
+        <div class="eyebrow">A NOTE ON INTERPRETATION</div>
+        <h2 id="readingTitle">把它当作线索，不是裁决。</h2>
+        <p>IP 数据库可能陈旧，分类定义也不同；浏览器检测受设备、路由和 VPN 状态影响。NetCheck 帮你把信息放在同一页，但不会声称验证服务商宣传或判断账号、支付风险。</p>
+        <ul class="reading-list">
+          <li><strong>分类不等于归属证明：</strong>ISP、hosting、原生或广播都是数据库/站点标签。</li>
+          <li><strong>Fraud Score 不等于官方风控：</strong>无论高低，都不能预测其他公司的决定。</li>
+          <li><strong>WebRTC 需核实上下文：</strong>本机候选采样范围有限，公网上的不同地址不一定来自本地宽带。</li>
+          <li><strong>不要输入敏感资料：</strong>本工具不需要账号密码、银行卡信息或账单地址。</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <a class="footer-brand" href="#top">NetCheck <span>Crosscheck</span></a>
+      <span>静态开源工具 · 不提供匿名性、账号安全、支付通过率或网络稳定性保证。</span>
+      <a href="https://github.com/puppet7264/NetCheck-Crosscheck/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer">隐私说明 ↗</a>
+    </footer>
+  </main>
+  <script src="src/core.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>
